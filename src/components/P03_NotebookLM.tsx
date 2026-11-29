@@ -62,7 +62,7 @@ const STUDY_GUIDE_STEPS: TourStep[] = [
     selector: '[data-tour="study-pdf"]',
     title: 'Documento PDF',
     description:
-      'Aquí ves el documento original del módulo. Puedes cambiar de página, hacer scroll dentro del texto o pulsar Ampliar para leerlo con más espacio.'
+      'Aquí ves el documento original del módulo. Puedes cambiar de página, hacer scroll dentro del texto o pulsar Ampliar para leerlo con más espacio. Para descargarlo, usa "Descargar material" en Notas Vivas (presentación) o el botón PDF en el Inicio.'
   },
   {
     selector: '[data-tour="study-slide"]',
@@ -445,7 +445,7 @@ export const P03_NotebookLM: React.FC = () => {
     >
       <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         {/* 1. Identidad y barra superior del Modo de Estudio */}
-        <header className="relative flex flex-col gap-3 border-b border-slate-800/80 pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <header className="sticky top-0 z-30 -mx-4 flex flex-col gap-3 border-b border-slate-800/80 bg-slate-950/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
