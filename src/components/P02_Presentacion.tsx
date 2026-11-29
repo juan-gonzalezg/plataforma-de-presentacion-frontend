@@ -36,7 +36,7 @@ const PRESENTATION_GUIDE_STEPS: TourStep[] = [
     selector: '[data-tour="presentation-toolbar"]',
     title: 'Herramientas de la sesión',
     description:
-      'Aquí tienes "Duda al Vuelo" (Q) para consultar con IA citando fuentes, "Notas Vivas" (N) para abrir el documento interactivo, el Modo de Estudio y el Robot asistente. Puedes volver a ver este tutorial cuando quieras con el botón "Tutorial" o la tecla "?".'
+      'Aquí tienes "Duda al Vuelo" (Q) para consultar con IA citando fuentes, "Notas Vivas" (N) para abrir el documento interactivo —donde puedes pulsar "Descargar material" para guardar el PDF—, el Modo de Estudio y el Robot asistente. Puedes volver a ver este tutorial cuando quieras con el botón "Tutorial" o la tecla "?".'
   },
   {
     selector: '[data-tour="presentation-slide"]',

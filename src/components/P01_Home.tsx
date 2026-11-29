@@ -13,6 +13,7 @@ import {
   Loader2,
   BookOpen,
   RefreshCw,
+  Search,
   History,
   RotateCcw,
   AlertTriangle,
@@ -37,10 +38,16 @@ import { ASSISTANT_GREETING, ASSISTANT_NAME } from '../lib/brand';
 
 const HOME_GUIDE_STEPS: TourStep[] = [
   {
+    selector: '[data-tour="home-search"]',
+    title: 'Buscar módulos',
+    description:
+      'Escribe aquí el nombre del tema, la categoría o una etiqueta para encontrar el módulo que necesitas. No importa si omites acentos o escribes en mayúsculas.'
+  },
+  {
     selector: '[data-tour="home-modules"]',
     title: 'Tarjetas de módulos',
     description:
-      'Cada tarjeta te deja entrar a Estudiar (IA) o a Presentación. También puedes descargar el PDF del módulo si lo necesitas.'
+      'Cada tarjeta te deja entrar a Estudiar (IA) o a Presentación. Pulsa el botón PDF al pie de la tarjeta si quieres guardar el material.'
   },
   {
     selector: '[data-tour="home-status"]',
@@ -49,6 +56,14 @@ const HOME_GUIDE_STEPS: TourStep[] = [
       'Aquí actualizas los materiales y revisas si están disponibles, sin interrumpir la elección del módulo.'
   }
 ];
+
+/** Normaliza acentos y mayúsculas: "apostol" encuentra "Apóstol". */
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
+}
 
 export const P01_Home: React.FC = () => {
   const { 
@@ -84,6 +99,25 @@ export const P01_Home: React.FC = () => {
     message: string;
   } | null>(null);
   const [localNoticeDismissed, setLocalNoticeDismissed] = React.useState(false);
+
+  // Búsqueda local de módulos: título, subtítulo, categoría, resumen y etiquetas.
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const normalizedSearch = React.useMemo(
+    () => normalizeSearchText(searchQuery.trim()),
+    [searchQuery]
+  );
+  const filteredTopics = React.useMemo(() => {
+    if (!normalizedSearch) return topics;
+    return topics.filter((topic) =>
+      [
+        topic.title,
+        topic.subtitle,
+        topic.category,
+        topic.summary,
+        ...topic.tags
+      ].some((value) => normalizeSearchText(value).includes(normalizedSearch))
+    );
+  }, [topics, normalizedSearch]);
 
   // Mini-guía del Home: aparece una sola vez y se puede reabrir desde "? Guía".
   const [isGuideOpen, setIsGuideOpen] = React.useState(false);
@@ -726,6 +760,47 @@ export const P01_Home: React.FC = () => {
           </div>
         )}
 
+        {/* B. Buscador de módulos: filtra la grilla sin recargar materiales. */}
+        <div data-tour="home-search" className="mb-6 w-full">
+          <label htmlFor="home-topic-search" className="sr-only">
+            Buscar módulos por título, categoría o etiqueta
+          </label>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+              aria-hidden="true"
+            />
+            <input
+              id="home-topic-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Buscar módulos por título, categoría o etiqueta..."
+              aria-label="Buscar módulos por título, categoría o etiqueta"
+              className="w-full rounded-2xl border border-slate-800 bg-slate-900/80 py-3 pl-10 pr-24 text-sm text-slate-100 outline-none transition-colors placeholder:text-slate-500 focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200"
+                title="Limpiar búsqueda"
+              >
+                Limpiar
+              </button>
+            )}
+          </div>
+          {normalizedSearch && (
+            <p className="mt-2 text-xs text-slate-500" aria-live="polite">
+              {filteredTopics.length === 0
+                ? 'Ningún módulo coincide con la búsqueda.'
+                : `${filteredTopics.length} ${
+                    filteredTopics.length === 1 ? 'módulo encontrado' : 'módulos encontrados'
+                  }`}
+            </p>
+          )}
+        </div>
+
         {/* C. Grilla de tarjetas de módulos (HU-HOM-01) */}
         {isLoadingTopics ? (
           <div
@@ -736,12 +811,32 @@ export const P01_Home: React.FC = () => {
               <div key={n} className="h-64 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/50" />
             ))}
           </div>
+        ) : filteredTopics.length === 0 ? (
+          <div
+            data-tour="home-modules"
+            className="flex w-full flex-col items-center justify-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/50 px-6 py-14 text-center"
+          >
+            <Search className="h-8 w-8 text-slate-600" aria-hidden="true" />
+            <p className="text-sm font-semibold text-slate-300">
+              No encontramos módulos para «{searchQuery.trim()}»
+            </p>
+            <p className="max-w-md text-xs text-slate-500">
+              Prueba con otro título, categoría o etiqueta.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="mt-1 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-xs font-semibold text-cyan-200 transition-colors hover:bg-cyan-500/20"
+            >
+              Ver todos los módulos
+            </button>
+          </div>
         ) : (
           <div
             data-tour="home-modules"
             className="grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
           >
-            {topics.map((topic) => {
+            {filteredTopics.map((topic) => {
               const availableFormats = (['pdf', 'pptx', 'md'] as const).filter(
                 (tipo) => Boolean(topic.files?.[tipo])
               );
